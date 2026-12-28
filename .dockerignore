@@ -1,0 +1,11 @@
+*
+!pyproject.toml
+!uv.lock
+!src/
+!artifacts/
+!app_pages/
+!streamlit_app.py
+!.streamlit/
+.streamlit/secrets.toml
+**/__pycache__/
+**/*.pyc

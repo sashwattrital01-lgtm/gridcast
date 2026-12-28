@@ -1,0 +1,27 @@
+services:
+  api:
+    build: .
+    image: gridcast:local
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,json; assert json.load(urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health'))['ready']"]
+      interval: 5s
+      timeout: 5s
+      retries: 18
+  dashboard:
+    image: gridcast:local
+    pull_policy: never
+    command: ["streamlit", "run", "streamlit_app.py", "--server.headless=true", "--server.address=0.0.0.0", "--server.port=8501"]
+    environment:
+      GRIDCAST_API_URL: http://api:8000
+    ports:
+      - "127.0.0.1:8501:8501"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; assert urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health').status == 200"]
+      interval: 5s
+      timeout: 5s
+      retries: 12

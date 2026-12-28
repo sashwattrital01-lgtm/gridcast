@@ -1,0 +1,4 @@
+* text=auto eol=lf
+# The manifest hashes the original bytes, including newlines.
+artifacts/** -text
+*.png binary

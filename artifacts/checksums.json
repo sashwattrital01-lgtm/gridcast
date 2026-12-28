@@ -1,0 +1,35 @@
+{
+  "generated_at_utc": "2026-12-28T09:16:17Z",
+  "model_version": "gridcast-eia930-pjm-xgboost_residual-t2024",
+  "source_index_sha256": "af7fc576985c09a0f5d676c7a5305902f5dcdd83d2d179a59c513c5632ce2bd6",
+  "artifacts": {
+    "observations.parquet": {
+      "size_bytes": 724855,
+      "sha256": "15a86d3441948739700d1a67cbc4bac8b4c4f4340777662cf84c21b455ee925c"
+    },
+    "source_manifest.json": {
+      "size_bytes": 19921,
+      "sha256": "f2c304f4cbdf38e6946c480b8994aa6c45eb332b876c2b1301548453910d16e8"
+    },
+    "eda_summary.json": {
+      "size_bytes": 17436,
+      "sha256": "316d74f1f103d571b7b30b21456dcd508d7637230bbfd3d08487ef1914e6a640"
+    },
+    "model_bundle.joblib": {
+      "size_bytes": 193500,
+      "sha256": "7831c657a4c0960d3f7eca4e7e9c1549a5733cfe0ae1bc44ae2fadb0a90a519c"
+    },
+    "metrics.json": {
+      "size_bytes": 17611,
+      "sha256": "25a1ec7e0cc520cee8039d0a83344ec4744a3c52a278ce1b1737eefa865e575b"
+    },
+    "backtest_predictions.parquet": {
+      "size_bytes": 398153,
+      "sha256": "5a31c2d77f4c45c8f244f219cb19038dba66b7e4782edcad7074d9f17a781517"
+    },
+    "backtest_predictions.csv": {
+      "size_bytes": 1602274,
+      "sha256": "e64d26f38923edae118079e81c60051466d84e3404ec0f4b820452089aadd770"
+    }
+  }
+}

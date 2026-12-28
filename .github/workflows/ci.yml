@@ -1,0 +1,53 @@
+name: Verify GridCast
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OMP_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.11"
+      - run: uv sync --frozen --dev
+      - run: |
+          uv run --no-sync ruff check src tests app_pages streamlit_app.py .smoke
+          uv run --no-sync ruff format --check src tests app_pages streamlit_app.py .smoke
+          uv run --no-sync pytest -q
+      - name: Run the dashboard against the API
+        run: |
+          uv run --no-sync uvicorn gridcast.service.app:app --host 127.0.0.1 --port 8000 &
+          trap 'kill $!' EXIT
+          curl -fsS --retry 20 --retry-delay 2 --retry-connrefused http://127.0.0.1:8000/api/v1/health
+          uv run --no-sync python .smoke/smoke_dashboard.py
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose build api
+      - run: docker compose up --no-build --wait --wait-timeout 150
+      - name: Check both containers and the forecast export
+        run: |
+          curl -fsS http://127.0.0.1:8501/_stcore/health
+          curl -fsS http://127.0.0.1:8000/api/v1/forecast \
+            -H 'Content-Type: application/json' \
+            -d '{"region":"PJM","origin":"2024-12-30T23:00:00Z","horizon_hours":24}' > /tmp/run.json
+          jq -e '.forecast | length == 24' /tmp/run.json
+          curl -fsS "http://127.0.0.1:8000$(jq -r .export_csv_url /tmp/run.json)" > /tmp/out.csv
+          grep -Fq "$(jq -r .run_id /tmp/run.json)" /tmp/out.csv
+          docker compose exec -T dashboard python -c "from streamlit.testing.v1 import AppTest; a=AppTest.from_file('streamlit_app.py', default_timeout=60).run(); assert a.download_button and not a.error and not a.exception"
+      - if: failure()
+        run: docker compose logs
+      - if: always()
+        run: docker compose down
