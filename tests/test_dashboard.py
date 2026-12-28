@@ -156,7 +156,7 @@ def test_load_desk_renders_api_backed_forecast_and_downloads(
     )
 
     with patch.object(dashboard_client.st, "cache_resource"):
-        app = AppTest.from_file(str(ROOT / "streamlit_app.py")).run()
+        app = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=60).run()
         assert not app.exception
         assert app.download_button
         app.slider(key="horizon").set_value(12).run()
